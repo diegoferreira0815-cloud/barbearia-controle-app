@@ -1,6 +1,6 @@
 /* Cache do app para abrir rápido e funcionar como aplicativo instalado.
    Os dados da barbearia continuam no Firebase (ou no aparelho, no modo de teste). */
-const CACHE = 'barbearia-controle-v5';
+const CACHE = 'barbearia-controle-v6';
 const ARQUIVOS = [
   './',
   './index.html',
