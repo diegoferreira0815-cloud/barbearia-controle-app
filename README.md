@@ -1,5 +1,7 @@
 # Controle de Cortes — aplicativo para celular
 
+**Link de acesso (Android, iOS e computador): https://diegoferreira0815-cloud.github.io/barbearia-controle-app/**
+
 Painel de barbearia em formato de **aplicativo de celular (PWA)**: instala na tela inicial, abre em tela cheia, com navegação inferior (Início, Lançar, Histórico, Ajustes) e botões grandes para lançar o atendimento em poucos toques.
 
 Os barbeiros lançam seus atendimentos e veem apenas os próprios ganhos. O administrador acompanha o faturamento por barbeiro, por dia e por período, com comissões, formas de pagamento e relatórios.
