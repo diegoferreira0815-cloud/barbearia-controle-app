@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle de Cortes — Barbearia</title>
+<meta name="description" content="Lance atendimentos, acompanhe faturamento, comissões e relatórios da barbearia pelo celular.">
+<meta name="theme-color" content="#071426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Barbearia">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("barbeariaTema")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f7;--card:#ffffff;--card2:#f8f9fb;--ink:#101828;--mute:#667085;--line:#e4e7ec;
+  --navy:#0b1220;--blue:#175cd3;--red:#d92d20;--gold:#175cd3;--gold2:#2e90fa;--green:#067647;--greenbg:#ecfdf3;
+  --shadow:0 18px 40px rgba(16,24,40,.12);--radius:22px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#070b12;--card:#101826;--card2:#162033;--ink:#f2f4f7;--mute:#98a2b3;--line:#22304a;--navy:#0b1220;--blue:#84adff;--red:#f97066;--gold:#2e90fa;--gold2:#84caff;--green:#32d583;--greenbg:#0b2e21;--shadow:0 22px 48px rgba(0,0,0,.45);color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#070b12;--card:#101826;--card2:#162033;--ink:#f2f4f7;--mute:#98a2b3;--line:#22304a;--navy:#0b1220;--blue:#84adff;--red:#f97066;--gold:#2e90fa;--gold2:#84caff;--green:#32d583;--greenbg:#0b2e21;--shadow:0 22px 48px rgba(0,0,0,.45);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(720px 420px at 110% -80px,color-mix(in srgb,var(--gold) 22%,transparent),transparent 62%),radial-gradient(640px 420px at -120px 18%,color-mix(in srgb,var(--blue) 16%,transparent),transparent 60%),var(--bg);background-attachment:fixed;padding-bottom:env(safe-area-inset-bottom,0)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 70%,transparent);outline-offset:2px}
+.hide{display:none!important}
+body:not(.adm) .adm{display:none!important}
+
+/* topo */
+header{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,rgba(7,11,18,.96),rgba(18,30,51,.92));backdrop-filter:blur(16px);color:#fff;padding:calc(13px + env(safe-area-inset-top,0)) 16px 15px;box-shadow:0 14px 36px rgba(0,0,0,.28);border-bottom:1px solid rgba(46,144,250,.30)}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:50px;height:50px;border-radius:16px;overflow:hidden;flex:0 0 auto;background:#fff;border:1px solid rgba(46,144,250,.65);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.logo img{width:100%;height:100%;display:block}
+.brand{min-width:0;flex:1}
+.brand h1{font-family:Sora,Inter,sans-serif;font-size:1.18rem;letter-spacing:-.02em;line-height:1.15;margin:0;font-weight:900;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:2px 0 0;color:#c6d2e0;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pole{height:4px;border-radius:99px;margin:13px auto 0;max-width:980px;background:linear-gradient(90deg,#175cd3,#2e90fa 45%,#53c7f0);box-shadow:0 4px 14px rgba(46,144,250,.45)}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font-size:1.15rem;flex:0 0 auto}
+.demoTag{background:#fff3d6;color:#6b4e00;border:1px solid #ecd28a;border-radius:12px;padding:9px 12px;font-size:.86rem;margin-bottom:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .demoTag{background:#3a2f12;color:#f2d98c;border-color:#6b5518}}
+:root[data-theme="dark"] .demoTag{background:#3a2f12;color:#f2d98c;border-color:#6b5518}
+
+main{max-width:980px;margin:auto;padding:18px 14px 138px}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,#fff 4%),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(16,24,40,.07)}
+.card h2{font-family:Sora,Inter,sans-serif;font-size:1.06rem;letter-spacing:-.015em;margin:0 0 4px;font-weight:800}
+.card h3{font-size:.95rem;margin:18px 0 8px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 12px;font-size:.92rem}
+.small{color:var(--mute);font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:9px}.row>*{flex:1 1 150px;min-width:0}
+.col{display:flex;flex-direction:column;gap:10px}
+label.lab{display:block;font-size:.83rem;font-weight:700;color:var(--mute);margin:0 0 5px}
+input,select,textarea{width:100%;min-height:54px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 20%,transparent);outline:none}
+textarea{min-height:76px;resize:vertical}
+.btn{min-height:54px;padding:13px 18px;border:0;border-radius:16px;background:linear-gradient(135deg,#2e6be6,#175cd3);color:#fff;font-weight:800;box-shadow:0 10px 24px rgba(23,92,211,.28);transition:transform .12s,box-shadow .12s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+:root[data-theme="dark"] .btn{color:#0d1622}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0d1622}}
+.btn:active{transform:scale(.985)}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 12px 28px color-mix(in srgb,var(--gold) 38%,transparent)}
+.btn.green{background:linear-gradient(135deg,#12b76a,#067647);color:#fff;box-shadow:0 12px 28px rgba(6,118,71,.32)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:46px}
+.btn.danger{background:transparent;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));min-height:46px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55;pointer-events:none}
+
+/* login */
+.loginWrap{max-width:430px;margin:4vh auto 0}
+.loginHero{text-align:center;padding:8px 8px 18px}
+.loginHero img{width:92px;height:92px;border-radius:28px;box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.loginHero h2{font-family:Sora,Inter,sans-serif;font-size:1.7rem;letter-spacing:-.03em;margin:12px 0 4px;font-weight:900}
+.passWrap{position:relative}.passWrap button{position:absolute;right:6px;top:6px;height:38px;border:0;background:transparent;color:var(--mute);font-weight:700;padding:0 10px}
+
+/* KPIs e gráficos */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,#fff 4%),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0;box-shadow:0 10px 30px rgba(16,24,40,.07)}
+.kpi .k{color:var(--mute);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:Sora,Inter,sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .d{color:var(--mute);font-size:.83rem;margin-top:2px}
+.kpi.hero{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(125deg,#050b18 10%,#0b2a5b 58%,#175cd3 130%);color:#fff;border:1px solid rgba(46,144,250,.45);box-shadow:0 22px 46px rgba(0,0,0,.32)}
+.kpi.hero::before,.kpi.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.kpi.hero::before{width:220px;height:220px;right:-70px;top:-110px;background:radial-gradient(circle,rgba(46,144,250,.55),transparent 68%)}
+.kpi.hero::after{width:170px;height:170px;right:54px;bottom:-118px;border:1px solid rgba(255,255,255,.16)}
+.kpi.hero>*{position:relative;z-index:1}
+.kpi.hero .k,.kpi.hero .d{color:#c6d2e0}.kpi.hero .v{font-size:2.45rem;color:#b9ddff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chipbtn{flex:0 0 auto;min-height:44px;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.chipbtn{box-shadow:0 6px 18px rgba(16,24,40,.06)}
+.chipbtn[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:transparent;box-shadow:0 10px 24px color-mix(in srgb,var(--gold) 36%,transparent)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:132px;padding-top:18px}
+.barCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;height:100%;justify-content:flex-end}
+.barVal{font-size:.68rem;color:var(--mute);font-weight:700;white-space:nowrap}
+.bar{width:min(38px,100%);border-radius:12px 12px 5px 5px;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 8px 18px color-mix(in srgb,var(--gold) 30%,transparent);min-height:4px}
+.bar.today{background:linear-gradient(180deg,#ff8a7a,#d92d20);box-shadow:0 8px 18px rgba(217,45,32,.35)}
+.barLab{font-size:.72rem;color:var(--mute);font-weight:700;text-transform:capitalize}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rankNum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-weight:900;font-size:.82rem;margin-right:7px}
+.meter{height:8px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.empty{color:var(--mute);padding:14px 4px;text-align:center}
+
+/* lançamento */
+.svcGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svcCard{position:relative;text-align:left;border:1.5px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 92%,#fff 8%),var(--card2));color:var(--ink);border-radius:20px;padding:15px;min-height:126px;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 22px rgba(16,24,40,.06);transition:transform .12s,border-color .12s,box-shadow .12s;cursor:pointer}
+.svcCard:active{transform:scale(.98)}
+.svcIcon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-family:Sora,Inter,sans-serif;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 8px 18px color-mix(in srgb,var(--gold) 34%,transparent);margin-bottom:7px}
+.svcCard .nm{font-weight:800;line-height:1.25;padding-right:34px}
+.svcCard .pr{color:var(--green);font-weight:900}
+.svcCard .du{color:var(--mute);font-size:.8rem}
+.svcCard.sel{border-color:var(--gold);background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 20%,var(--card)),var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent),0 16px 32px color-mix(in srgb,var(--gold) 20%,transparent)}
+.qty{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:2px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:900;line-height:1}
+.qty b{min-width:20px;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.seg button{min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:750;padding:8px 4px}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:transparent;box-shadow:0 10px 22px color-mix(in srgb,var(--gold) 32%,transparent)}
+.summaryBox{background:linear-gradient(125deg,#050b18,#0b2a5b 70%,#175cd3);color:#f2f4f7;border:1px solid rgba(46,144,250,.45);border-radius:20px;padding:16px;box-shadow:0 18px 38px rgba(0,0,0,.25)}
+.summaryBox .line{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.summaryBox .total{font-family:Sora,Inter,sans-serif;font-size:1.35rem;font-weight:800;color:#b9ddff}
+.stickySave{position:sticky;bottom:calc(106px + env(safe-area-inset-bottom,0));z-index:12}
+
+/* histórico */
+.dayHead{display:flex;justify-content:space-between;gap:10px;margin:16px 0 4px;font-weight:900}
+.dayHead span:last-child{color:var(--green)}
+.launch{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.avatar{width:44px;height:44px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;font-family:Sora,Inter,sans-serif;font-weight:800;box-shadow:0 8px 18px color-mix(in srgb,var(--gold) 28%,transparent)}
+.launch .mid{flex:1;min-width:0}
+.launch .t{font-weight:800;overflow-wrap:anywhere}
+.launch .s{color:var(--mute);font-size:.86rem;overflow-wrap:anywhere}
+.launch .val{font-weight:900;white-space:nowrap;text-align:right}
+.payTag{display:inline-block;font-size:.72rem;font-weight:800;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:2px 8px;margin-top:4px}
+.delBtn{border:0;background:transparent;color:var(--red);font-weight:800;min-height:40px;padding:4px 2px}
+
+/* ajustes */
+.editRow{display:grid;grid-template-columns:1fr 104px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.editRow .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.editRow .acts .btn{flex:1}
+.switchRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.switchRow input{width:52px;height:30px;accent-color:var(--green);flex:0 0 auto}
+
+/* navegação inferior (app) */
+nav.bottom{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0));z-index:40;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);border-radius:27px;box-shadow:0 24px 54px rgba(0,0,0,.30);padding:8px}
+.navIn{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.navBtn{border:0;background:transparent;color:var(--mute);border-radius:19px;min-height:58px;transition:background .15s,color .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.76rem;font-weight:800}
+.navBtn .ic{font-size:1.28rem;line-height:1}
+.navBtn[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--gold) 16%,var(--card2))}
+.navBtn.main{color:var(--mute)}
+.navBtn.main .ic{width:52px;height:52px;margin-top:-27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;box-shadow:0 16px 34px color-mix(in srgb,var(--gold) 48%,transparent);border:4px solid var(--card);font-size:1.55rem}
+.navBtn.main[aria-current="page"]{background:transparent}
+
+/* agenda */
+.appt{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.apptTime{flex:0 0 64px;text-align:center;background:linear-gradient(160deg,#0b2a5b,#175cd3);color:#fff;border-radius:16px;padding:9px 4px}
+.apptTime b{display:block;font-family:Sora,Inter,sans-serif;font-size:1.02rem;line-height:1.1}
+.apptTime span{font-size:.72rem;color:#b9ddff}
+.appt .mid{flex:1;min-width:0}
+.appt .t{font-weight:800;overflow-wrap:anywhere}
+.appt .s{color:var(--mute);font-size:.87rem;overflow-wrap:anywhere}
+.stTag{display:inline-block;font-size:.72rem;font-weight:800;border-radius:99px;padding:3px 9px;margin-top:5px;border:1px solid var(--line);background:var(--card2)}
+.st-agendado{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.st-confirmado{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line));background:var(--greenbg)}
+.st-atendido{color:var(--mute)}
+.st-faltou,.st-cancelado{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.apptActs{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.apptActs .btn{min-height:42px;padding:8px 13px;border-radius:12px;font-size:.9rem;flex:0 0 auto}
+.dayNav{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:end}
+.dayNav .btn{min-height:54px;padding:8px}
+
+/* toast e diálogo */
+#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0));border:1px solid rgba(46,144,250,.55);border-radius:18px;transform:translate(-50%,20px);z-index:80;background:#17202b;color:#fff;border-radius:14px;padding:13px 16px;box-shadow:var(--shadow);max-width:min(92vw,480px);text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:.22s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:min(92vw,420px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,10,18,.55)}
+dialog h2{margin:0 0 8px;font-size:1.15rem}
+
+@media (min-width:760px){
+  main{padding:22px 18px 126px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .kpi.hero{grid-column:span 2}
+  .svcGrid{grid-template-columns:repeat(3,1fr)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .grid2>.card{margin-bottom:0}
+}
+@media (max-width:380px){
+  .svcGrid{grid-template-columns:1fr}
+  .seg{grid-template-columns:repeat(2,1fr)}
+  .kpi .v{font-size:1.22rem}.kpi.hero .v{font-size:1.8rem}
+}
+@media print{header,nav.bottom,#toast{display:none}main{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="logo"><img src="icons/icon-192.png" alt=""></div>
+    <div class="brand"><h1>Controle de Cortes</h1><p id="headSub">Barbearia · lançamento rápido pelo celular</p></div>
+    <button class="iconbtn hide" id="bInstallTop" aria-label="Instalar aplicativo" title="Instalar aplicativo">⇩</button>
+    <button class="iconbtn" id="bTheme" aria-label="Alternar tema claro e escuro" title="Tema">◐</button>
+  </div>
+  <div class="pole" aria-hidden="true"></div>
+</header>
+
+<main>
+  <div id="demoTag" class="demoTag hide"><strong>Modo de teste:</strong> os dados ficam só neste aparelho. Entre com <strong>admin / admin123</strong> ou <strong>joao / 123456</strong>. Para vários celulares compartilharem os dados, configure o Firebase no README.</div>
+
+  <!-- LOGIN -->
+  <section id="vLogin" class="loginWrap hide">
+    <div class="loginHero">
+      <img src="icons/icon-192.png" alt="Ícone da barbearia">
+      <h2>Bem-vindo</h2>
+      <p class="sub">Lance o atendimento em poucos toques e acompanhe seus ganhos.</p>
+    </div>
+    <div class="card">
+      <div class="col">
+        <div><label class="lab" for="lUser">Usuário</label><input id="lUser" placeholder="Ex.: joao" autocomplete="username" autocapitalize="none" autocorrect="off"></div>
+        <div><label class="lab" for="lPass">Senha</label><div class="passWrap"><input id="lPass" type="password" placeholder="Sua senha" autocomplete="current-password"><button type="button" id="bShowPass">Mostrar</button></div></div>
+        <button class="btn block gold" id="bLogin">Entrar</button>
+        <button class="btn ghost block hide" id="bInstallLogin">Instalar no celular</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TROCA DE SENHA -->
+  <section id="vTroca" class="loginWrap hide">
+    <div class="card">
+      <h2>Crie sua nova senha</h2>
+      <p class="sub">No primeiro acesso, troque a senha provisória por uma só sua.</p>
+      <div class="col">
+        <div><label class="lab" for="n1">Nova senha</label><input id="n1" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+        <div><label class="lab" for="n2">Repita a nova senha</label><input id="n2" type="password" placeholder="Repita a senha" autocomplete="new-password"></div>
+        <button class="btn block gold" id="bTroca">Salvar nova senha</button>
+        <button class="btn ghost block" id="bSairTroca">Sair</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="vApp" class="hide">
+
+    <!-- INÍCIO -->
+    <div class="view" id="view-inicio">
+      <div class="chips" role="group" aria-label="Período do resumo">
+        <button class="chipbtn perBtn" data-p="dia">Hoje</button>
+        <button class="chipbtn perBtn" data-p="sem">7 dias</button>
+        <button class="chipbtn perBtn" data-p="mes">Este mês</button>
+        <button class="chipbtn perBtn" data-p="per">Período</button>
+      </div>
+      <div class="row hide" id="pRow" style="margin-bottom:12px">
+        <div><label class="lab" for="pDe">De</label><input id="pDe" type="date"></div>
+        <div><label class="lab" for="pAte">Até</label><input id="pAte" type="date"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div style="height:14px"></div>
+      <button class="btn block gold" data-go="lancar" style="min-height:60px;font-size:1.05rem">＋ Lançar atendimento</button>
+      <div style="height:14px"></div>
+      <section class="card">
+        <h2>Próximos horários</h2><p class="sub">Agenda de hoje e amanhã</p>
+        <div id="nextList"></div>
+        <div style="height:10px"></div>
+        <button class="btn ghost block" data-go="agenda">Abrir agenda</button>
+      </section>
+      <div style="height:14px"></div>
+      <div class="grid2">
+        <section class="card">
+          <h2>Últimos 7 dias</h2><p class="sub">Faturamento por dia</p>
+          <div class="chart" id="chart"></div>
+        </section>
+        <section class="card">
+          <h2 id="rankTitle">Por barbeiro</h2><p class="sub" id="rankSub">No período escolhido</p>
+          <div id="rank"></div>
+        </section>
+      </div>
+      <div style="height:14px"></div>
+      <div class="grid2">
+        <section class="card"><h2>Formas de pagamento</h2><p class="sub">No período escolhido</p><div id="payBreak"></div></section>
+        <section class="card"><h2>Serviços mais feitos</h2><p class="sub">Quantidade no período</p><div id="svcBreak"></div></section>
+      </div>
+      <div style="height:14px"></div>
+      <section class="card">
+        <h2>Últimos lançamentos</h2><p class="sub">Toque em Histórico para ver todos</p>
+        <div id="recent"></div>
+      </section>
+    </div>
+
+    <!-- LANÇAR -->
+    <div class="view hide" id="view-lancar">
+      <section class="card">
+        <h2>Lançar atendimento</h2>
+        <p class="sub">Toque nos serviços feitos. Toque de novo para aumentar a quantidade.</p>
+        <div class="adm" style="margin-bottom:12px"><label class="lab" for="fBarb">Barbeiro</label><select id="fBarb"></select></div>
+        <div class="svcGrid" id="fServ" role="group" aria-label="Serviços"></div>
+        <div style="height:12px"></div>
+        <button class="btn ghost block" id="bRepeat">↻ Repetir último atendimento</button>
+      </section>
+      <section class="card">
+        <h2>Cliente e pagamento</h2><div style="height:8px"></div>
+        <div class="row">
+          <div><label class="lab" for="fCliente">Cliente (opcional)</label><input id="fCliente" placeholder="Nome do cliente" autocomplete="off"></div>
+          <div><label class="lab" for="fData">Data</label><input id="fData" type="date"></div>
+          <div><label class="lab" for="fHora">Hora</label><input id="fHora" type="time"></div>
+        </div>
+        <div style="height:12px"></div>
+        <label class="lab">Pagamento</label>
+        <div class="seg" id="paySeg" role="group" aria-label="Forma de pagamento">
+          <button type="button" data-pay="Pix">Pix</button>
+          <button type="button" data-pay="Dinheiro">Dinheiro</button>
+          <button type="button" data-pay="Cartão">Cartão</button>
+          <button type="button" data-pay="Outro">Outro</button>
+        </div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <div><label class="lab" for="fDesc">Desconto (R$)</label><input id="fDesc" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
+          <div><label class="lab" for="fVal">Total cobrado (R$)</label><input id="fVal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="summaryBox" id="launchSummary"></div>
+      </section>
+      <button class="btn block green stickySave" id="add" style="min-height:62px;font-size:1.08rem">Salvar atendimento</button>
+    </div>
+
+    <!-- AGENDA -->
+    <div class="view hide" id="view-agenda">
+      <section class="card">
+        <h2>Marcar horário</h2>
+        <p class="sub">Escolha o cliente, a data e a hora. Se o barbeiro já tiver outro cliente nesse horário, o app avisa e não deixa marcar por cima.</p>
+        <div class="adm" style="margin-bottom:12px"><label class="lab" for="aBarb">Barbeiro</label><select id="aBarb"></select></div>
+        <div class="row">
+          <div><label class="lab" for="aCliente">Cliente</label><input id="aCliente" placeholder="Nome do cliente" autocomplete="off"></div>
+          <div><label class="lab" for="aTel">WhatsApp (opcional)</label><input id="aTel" type="tel" inputmode="tel" placeholder="(35) 99999-9999" autocomplete="off"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <div><label class="lab" for="aServ">Serviço</label><select id="aServ"></select></div>
+          <div><label class="lab" for="aDur">Duração (min)</label><input id="aDur" type="number" inputmode="numeric" step="5" min="5" value="30"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <div><label class="lab" for="aData">Data</label><input id="aData" type="date"></div>
+          <div><label class="lab" for="aHora">Hora</label><input id="aHora" type="time"></div>
+        </div>
+        <div style="height:12px"></div>
+        <div><label class="lab" for="aObs">Observação (opcional)</label><input id="aObs" placeholder="Ex.: quer degradê navalhado" autocomplete="off"></div>
+        <div style="height:12px"></div>
+        <button class="btn block gold" id="addA" style="min-height:58px">🗓 Marcar horário</button>
+      </section>
+      <section class="card">
+        <h2>Horários do dia</h2>
+        <p class="sub" id="agSub"></p>
+        <div class="dayNav">
+          <button class="btn ghost" id="agPrev" aria-label="Dia anterior">‹</button>
+          <div><label class="lab" for="agData">Dia</label><input id="agData" type="date"></div>
+          <button class="btn ghost" id="agNext" aria-label="Próximo dia">›</button>
+        </div>
+        <div class="adm" style="margin-top:12px"><label class="lab" for="agFiltro">Barbeiro</label><select id="agFiltro"></select></div>
+        <div id="agList"></div>
+      </section>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="view hide" id="view-historico">
+      <section class="card">
+        <h2>Histórico</h2>
+        <p class="sub" id="histSub">Lançamentos do período escolhido na tela inicial.</p>
+        <input id="q" type="search" placeholder="Buscar cliente, serviço ou barbeiro…" aria-label="Buscar lançamentos">
+        <div style="height:12px"></div>
+        <div class="row">
+          <button class="btn" id="bPDF">PDF do período</button>
+          <button class="btn ghost" id="bCSV">Exportar CSV</button>
+          <button class="btn ghost" id="bShare">Compartilhar resumo</button>
+        </div>
+        <div id="list"></div>
+      </section>
+    </div>
+
+    <!-- AJUSTES -->
+    <div class="view hide" id="view-ajustes">
+      <section class="card">
+        <h2>Minha conta</h2>
+        <p class="sub" id="accountInfo"></p>
+        <div class="col">
+          <button class="btn ghost block hide" id="bInstall">Instalar aplicativo no celular</button>
+          <button class="btn ghost block" id="bTheme2">Alternar tema claro / escuro</button>
+          <button class="btn danger block" id="bSair">Sair da conta</button>
+        </div>
+        <p class="small" style="margin:12px 0 0">Para instalar sem o botão: no Android/Chrome, menu ⋮ → “Instalar app”. No iPhone/Safari, Compartilhar → “Adicionar à Tela de Início”.</p>
+      </section>
+
+      <section class="card">
+        <h2>Notificações de horário</h2>
+        <p class="sub">O barbeiro é avisado quando um horário novo é marcado para ele e recebe lembrete antes do atendimento.</p>
+        <div class="row">
+          <div><label class="lab" for="notifAnte">Lembrar antes</label>
+            <select id="notifAnte">
+              <option value="15">15 minutos</option>
+              <option value="30" selected>30 minutos</option>
+              <option value="60">1 hora</option>
+            </select></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="col">
+          <button class="btn block gold" id="bNotif">🔔 Ativar notificações neste celular</button>
+          <button class="btn ghost block" id="bNotifTeste">Enviar aviso de teste</button>
+        </div>
+        <p class="small" id="notifStatus" style="margin:12px 0 0"></p>
+      </section>
+
+      <section class="card adm">
+        <h2>Serviços e preços</h2>
+        <p class="sub">Desative um serviço para ele sumir da tela de lançamento sem apagar o histórico.</p>
+        <div class="row">
+          <div><label class="lab" for="ns">Novo serviço</label><input id="ns" placeholder="Ex.: Degradê"></div>
+          <div><label class="lab" for="vs">Valor (R$)</label><input id="vs" type="number" inputmode="decimal" step="0.01" min="0" placeholder="35,00"></div>
+          <div><label class="lab" for="ds">Tempo (min)</label><input id="ds" type="number" inputmode="numeric" step="5" min="0" placeholder="30"></div>
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn block" id="addS">Adicionar serviço</button>
+        <div id="svcAdmin"></div>
+      </section>
+
+      <section class="card adm">
+        <h2>Barbeiros e comissões</h2>
+        <p class="sub">A comissão é calculada em cada lançamento e aparece no resumo e no PDF. Deixe 0 se não usa comissão.</p>
+        <div class="row">
+          <div><label class="lab" for="uNome">Nome</label><input id="uNome" placeholder="Nome do barbeiro"></div>
+          <div><label class="lab" for="uLogin">Usuário</label><input id="uLogin" placeholder="Ex.: joao" autocapitalize="none" autocorrect="off"></div>
+          <div><label class="lab" for="uSenha">Senha provisória</label><input id="uSenha" placeholder="Mínimo 6 caracteres"></div>
+          <div><label class="lab" for="uCom">Comissão (%)</label><input id="uCom" type="number" inputmode="decimal" step="0.5" min="0" max="100" placeholder="50"></div>
+        </div>
+        <div style="height:10px"></div>
+        <button class="btn block" id="addU">Cadastrar barbeiro</button>
+        <div id="userAdmin"></div>
+      </section>
+
+      <section class="card adm hide" id="demoTools">
+        <h2>Ferramentas do teste</h2>
+        <p class="sub">Apaga os dados de exemplo deste aparelho e volta ao início.</p>
+        <button class="btn danger block" id="bResetDemo">Zerar dados de teste</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<nav class="bottom hide" id="bottomNav" aria-label="Navegação principal">
+  <div class="navIn">
+    <button class="navBtn" data-go="inicio"><span class="ic">⌂</span>Início</button>
+    <button class="navBtn" data-go="agenda"><span class="ic">🗓</span>Agenda</button>
+    <button class="navBtn main" data-go="lancar"><span class="ic">＋</span>Lançar</button>
+    <button class="navBtn" data-go="historico"><span class="ic">☰</span>Histórico</button>
+    <button class="navBtn" data-go="ajustes"><span class="ic">⚙</span>Ajustes</button>
+  </div>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirmDlg">
+  <h2 id="confirmTitle">Confirmar?</h2>
+  <p class="sub" id="confirmText"></p>
+  <div class="row">
+    <button class="btn ghost" id="confirmNo">Cancelar</button>
+    <button class="btn" id="confirmYes" style="background:var(--red);color:#fff">Confirmar</button>
+  </div>
+</dialog>
+
+<script type="module">
+/* ============================================================
+   CONFIGURAÇÃO
+   Cole aqui o firebaseConfig do seu projeto para usar em vários
+   celulares com os mesmos dados. Enquanto estiver vazio, o app
+   abre em MODO DE TESTE, com dados só neste aparelho.
+   ============================================================ */
+const firebaseConfig = {};
+
+const DOMINIO = '@barbearia.local';
+const DEMO = !firebaseConfig.apiKey;
+const $ = id => document.getElementById(id);
+const R = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uidNovo = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function hojeStr() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function addDias(dataStr, n) { const d = new Date(dataStr + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function horaAgora() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+const fmtData = d => (d || '').split('-').reverse().join('/');
+const fmtDiaCurto = d => fmtData(d).slice(0, 5);
+function nomeDia(d) {
+  if (d === hojeStr()) return 'Hoje';
+  if (d === addDias(hojeStr(), -1)) return 'Ontem';
+  const s = new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+let perfil = null, me = null, admin = false;
+let usuarios = [], servicos = [], cortes = [], agendamentos = [];
+let agendaData = hojeStr(), agendamentoAtendendoId = null;
+let agendaPrimeiraCarga = true, lembreteTimer = null;
+let periodo = 'dia', viewAtual = 'inicio';
+let selecao = new Map();          // servicoId -> quantidade
+let pagamento = 'Pix', totalManual = false;
+let FB = null, unsubs = [], corteUnsub = null, corteDesde = '';
+
+/* ---------- tema / instalação / toast / confirmação ---------- */
+function aplicarTema(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+}
+aplicarTema(localStorage.getItem('barbeariaTema') || 'dark');
+function alternarTema() {
+  const atual = document.documentElement.dataset.theme ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const novo = atual === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('barbeariaTema', novo); aplicarTema(novo);
+}
+$('bTheme').onclick = alternarTema;
+$('bTheme2').onclick = alternarTema;
+
+let installPrompt = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installPrompt = e;
+  ['bInstall', 'bInstallLogin', 'bInstallTop'].forEach(id => $(id).classList.remove('hide'));
+});
+async function instalar() {
+  if (!installPrompt) { toast('Use o menu do navegador: “Instalar app” ou “Adicionar à Tela de Início”.'); return; }
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => {});
+  installPrompt = null;
+  ['bInstall', 'bInstallLogin', 'bInstallTop'].forEach(id => $(id).classList.add('hide'));
+}
+$('bInstall').onclick = instalar; $('bInstallLogin').onclick = instalar; $('bInstallTop').onclick = instalar;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+function confirmar(titulo, texto, botao = 'Confirmar') {
+  return new Promise(resolve => {
+    const dlg = $('confirmDlg');
+    if (!dlg.showModal) { resolve(confirm(titulo + '\n' + texto)); return; }
+    $('confirmTitle').textContent = titulo;
+    $('confirmText').textContent = texto;
+    $('confirmYes').textContent = botao;
+    const fim = v => { dlg.close(); $('confirmYes').onclick = $('confirmNo').onclick = null; resolve(v); };
+    $('confirmYes').onclick = () => fim(true);
+    $('confirmNo').onclick = () => fim(false);
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+  });
+}
+
+/* ---------- navegação ---------- */
+function showTela(v) {
+  ['vLogin', 'vTroca', 'vApp'].forEach(id => $(id).classList.toggle('hide', id !== v));
+  $('bottomNav').classList.toggle('hide', v !== 'vApp');
+}
+function go(view) {
+  viewAtual = view;
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('hide', el.id !== 'view-' + view));
+  document.querySelectorAll('.navBtn').forEach(b =>
+    b.setAttribute('aria-current', b.dataset.go === view ? 'page' : 'false'));
+  if (view === 'lancar') { $('fData').value = $('fData').value || hojeStr(); $('fHora').value = horaAgora(); }
+  render();
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* ---------- período e estatísticas ---------- */
+function range() {
+  const t = hojeStr();
+  if (periodo === 'dia') return [t, t];
+  if (periodo === 'sem') return [addDias(t, -6), t];
+  if (periodo === 'mes') return [t.slice(0, 8) + '01', t];
+  const a = $('pDe').value || t, b = $('pAte').value || t;
+  return a <= b ? [a, b] : [b, a];
+}
+const noPeriodo = d => { const [a, b] = range(); return d >= a && d <= b; };
+const doPeriodo = () => cortes.filter(c => noPeriodo(c.data));
+function stats(lista) {
+  const total = lista.reduce((s, c) => s + num(c.valor), 0);
+  const comissao = lista.reduce((s, c) => s + num(c.comissaoValor), 0);
+  return { q: lista.length, total, comissao, fica: total - comissao, ticket: lista.length ? total / lista.length : 0 };
+}
+const nomeBarbeiroSelecionado = () => {
+  if (!admin) return perfil?.nome || '';
+  return (usuarios.find(u => u.id === $('fBarb').value) || {}).nome || '';
+};
+const comissaoSelecionada = () => {
+  const u = admin ? usuarios.find(x => x.id === $('fBarb').value) : perfil;
+  return num(u?.comissao);
+};
+
+/* ============================================================
+   MODO DE TESTE (dados locais, sem Firebase)
+   ============================================================ */
+const DEMO_KEY = 'barbeariaControleDemoV2';
+let demoDb = null;
+function demoSeed() {
+  const t = hojeStr();
+  const mk = (diasAtras, hora, uid, barbeiro, cliente, servico, valor, pagamento, comissaoPct) => ({
+    id: uidNovo('c'), uid, barbeiro, cliente, servico,
+    itens: [{ nome: servico, valor, qtd: 1 }], valor, subtotal: valor, desconto: 0,
+    pagamento, comissaoPct, comissaoValor: +(valor * comissaoPct / 100).toFixed(2),
+    data: addDias(t, -diasAtras), hora, ts: Date.now() - diasAtras * 864e5
+  });
+  return {
+    usuarios: [
+      { id: 'u-admin', nome: 'Administrador', login: 'admin', senha: 'admin123', papel: 'admin', trocarSenha: false, comissao: 0 },
+      { id: 'u-joao', nome: 'João', login: 'joao', senha: '123456', papel: 'barbeiro', trocarSenha: true, comissao: 50 },
+      { id: 'u-carlos', nome: 'Carlos', login: 'carlos', senha: '123456', papel: 'barbeiro', trocarSenha: true, comissao: 40 }
+    ],
+    servicos: [
+      { id: 's1', nome: 'Degradê', valor: 35, duracao: 40, ativo: true },
+      { id: 's2', nome: 'Social', valor: 30, duracao: 30, ativo: true },
+      { id: 's3', nome: 'Barba', valor: 25, duracao: 25, ativo: true },
+      { id: 's4', nome: 'Degradê + Barba', valor: 55, duracao: 60, ativo: true },
+      { id: 's5', nome: 'Sobrancelha', valor: 15, duracao: 10, ativo: true },
+      { id: 's6', nome: 'Pigmentação', valor: 20, duracao: 20, ativo: true }
+    ],
+    cortes: [
+      mk(0, '09:10', 'u-joao', 'João', 'Marcos', 'Degradê', 35, 'Pix', 50),
+      mk(0, '10:00', 'u-joao', 'João', '', 'Degradê + Barba', 55, 'Cartão', 50),
+      mk(0, '10:40', 'u-carlos', 'Carlos', 'Rafael', 'Social', 30, 'Dinheiro', 40),
+      mk(1, '15:20', 'u-joao', 'João', 'Thiago', 'Barba', 25, 'Pix', 50),
+      mk(1, '16:10', 'u-carlos', 'Carlos', '', 'Degradê', 35, 'Pix', 40),
+      mk(2, '11:30', 'u-joao', 'João', 'Lucas', 'Degradê', 35, 'Dinheiro', 50),
+      mk(4, '14:00', 'u-carlos', 'Carlos', 'André', 'Social', 30, 'Cartão', 40),
+      mk(6, '09:50', 'u-joao', 'João', '', 'Degradê + Barba', 55, 'Pix', 50)
+    ],
+    agendamentos: [
+      { id: uidNovo('a'), uid: 'u-joao', barbeiro: 'João', cliente: 'Marcos Silva', telefone: '', servicoId: 's1', servico: 'Degradê', data: t, hora: '15:00', duracao: 40, obs: '', status: 'confirmado', ts: Date.now() },
+      { id: uidNovo('a'), uid: 'u-carlos', barbeiro: 'Carlos', cliente: 'Rafael Souza', telefone: '', servicoId: 's2', servico: 'Social', data: t, hora: '16:30', duracao: 30, obs: '', status: 'agendado', ts: Date.now() },
+      { id: uidNovo('a'), uid: 'u-joao', barbeiro: 'João', cliente: 'Thiago Lima', telefone: '', servicoId: 's4', servico: 'Degradê + Barba', data: addDias(t, 1), hora: '09:00', duracao: 60, obs: 'Primeira vez na barbearia', status: 'agendado', ts: Date.now() },
+      { id: uidNovo('a'), uid: 'u-carlos', barbeiro: 'Carlos', cliente: 'André Costa', telefone: '', servicoId: 's3', servico: 'Barba', data: addDias(t, 1), hora: '10:30', duracao: 25, obs: '', status: 'agendado', ts: Date.now() }
+    ]
+  };
+}
+function demoSalvar() { localStorage.setItem(DEMO_KEY, JSON.stringify(demoDb)); }
+function demoCarregar() {
+  try { demoDb = JSON.parse(localStorage.getItem(DEMO_KEY)) || null; } catch { demoDb = null; }
+  if (!demoDb || !demoDb.usuarios) { demoDb = demoSeed(); demoSalvar(); }
+  if (!demoDb.agendamentos) demoDb.agendamentos = [];
+  usuarios = demoDb.usuarios; servicos = demoDb.servicos;
+  cortes = admin ? demoDb.cortes : demoDb.cortes.filter(c => c.uid === me);
+  agendamentos = admin ? demoDb.agendamentos : demoDb.agendamentos.filter(a => a.uid === me);
+}
+
+/* ============================================================
+   FIREBASE (quando firebaseConfig estiver preenchido)
+   ============================================================ */
+async function initFirebase() {
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = appMod.initializeApp(firebaseConfig);
+  let db;
+  try { // cache offline: lança mesmo com internet fraca e sincroniza depois
+    db = fsMod.initializeFirestore(app, {
+      localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() })
+    });
+  } catch { db = fsMod.getFirestore(app); }
+  FB = { ...appMod, ...authMod, ...fsMod, app, db, auth: authMod.getAuth(app), cadastroApp: null };
+
+  FB.onAuthStateChanged(FB.auth, async u => {
+    unsubs.forEach(f => { try { f(); } catch {} }); unsubs = [];
+    if (corteUnsub) { corteUnsub(); corteUnsub = null; }
+    cortes = []; usuarios = []; servicos = []; agendamentos = []; corteDesde = '';
+    if (!u) { perfil = null; me = null; admin = false; document.body.classList.remove('adm'); showTela('vLogin'); return; }
+    const snap = await FB.getDoc(FB.doc(db, 'usuarios', u.uid)).catch(() => null);
+    if (!snap || !snap.exists() || snap.data().ativo === false) {
+      toast('Acesso desativado. Fale com o administrador.');
+      await FB.signOut(FB.auth); return;
+    }
+    me = u.uid; perfil = { id: u.uid, ...snap.data() }; admin = perfil.papel === 'admin';
+    document.body.classList.toggle('adm', admin);
+    if (perfil.trocarSenha) { showTela('vTroca'); return; }
+    iniciarApp();
+  });
+}
+function assinarCortes() {
+  if (DEMO || !me) return;
+  const [a] = range();
+  const desde = [a, addDias(hojeStr(), -6), hojeStr().slice(0, 8) + '01'].sort()[0];
+  if (corteUnsub && desde >= corteDesde) return; // já cobre o período
+  if (corteUnsub) corteUnsub();
+  corteDesde = desde;
+  const q = admin
+    ? FB.query(FB.collection(FB.db, 'cortes'), FB.where('data', '>=', desde))
+    : FB.query(FB.collection(FB.db, 'cortes'), FB.where('uid', '==', me));
+  corteUnsub = FB.onSnapshot(q, s => {
+    cortes = s.docs.map(d => ({ id: d.id, ...d.data() })); render();
+  }, () => toast('Erro ao carregar os atendimentos. Confira a internet.'));
+}
+function iniciarApp() {
+  showTela('vApp');
+  $('headSub').textContent = perfil.nome + (admin ? ' · administrador' : ' · barbeiro');
+  $('demoTools').classList.toggle('hide', !(DEMO && admin));
+  if (DEMO) { demoCarregar(); }
+  else {
+    unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'servicos'), s => {
+      servicos = s.docs.map(d => ({ id: d.id, ...d.data() })); render();
+    }, () => toast('Erro ao carregar os serviços.')));
+    if (admin) unsubs.push(FB.onSnapshot(FB.collection(FB.db, 'usuarios'), s => {
+      usuarios = s.docs.map(d => ({ id: d.id, ...d.data() })); render();
+    }, () => toast('Erro ao carregar os barbeiros.')));
+    else usuarios = [perfil];
+    assinarCortes();
+    const qAg = admin
+      ? FB.query(FB.collection(FB.db, 'agendamentos'), FB.where('data', '>=', addDias(hojeStr(), -7)))
+      : FB.query(FB.collection(FB.db, 'agendamentos'), FB.where('uid', '==', me));
+    agendaPrimeiraCarga = true;
+    unsubs.push(FB.onSnapshot(qAg, s => {
+      const antes = new Map(agendamentos.map(a => [a.id, a]));
+      agendamentos = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!agendaPrimeiraCarga) {
+        agendamentos.forEach(a => {
+          if (!admin && a.uid !== me) return;
+          const velho = antes.get(a.id);
+          if (!velho && ['agendado', 'confirmado'].includes(a.status)) {
+            notificar('Novo horário marcado',
+              `${a.cliente} · ${nomeDia(a.data)} ${fmtData(a.data)} às ${a.hora}${a.servico ? ' · ' + a.servico : ''}${admin ? ' · ' + a.barbeiro : ''}`,
+              'novo-' + a.id);
+          } else if (velho && velho.status !== a.status && ['confirmado', 'cancelado'].includes(a.status)) {
+            notificar('Horário ' + STATUS_AG[a.status].toLowerCase(),
+              `${a.cliente} · ${fmtData(a.data)} às ${a.hora}${admin ? ' · ' + a.barbeiro : ''}`,
+              'status-' + a.id + '-' + a.status);
+          }
+        });
+      }
+      agendaPrimeiraCarga = false;
+      render();
+    }, () => toast('Erro ao carregar a agenda.')));
+  }
+  atualizarStatusNotif();
+  verificarLembretes();
+  if (!lembreteTimer) lembreteTimer = setInterval(verificarLembretes, 30000);
+  go('inicio');
+}
+
+/* ---------- login / senha / sair ---------- */
+$('bShowPass').onclick = () => {
+  const i = $('lPass'); const mostrar = i.type === 'password';
+  i.type = mostrar ? 'text' : 'password';
+  $('bShowPass').textContent = mostrar ? 'Ocultar' : 'Mostrar';
+};
+$('bLogin').onclick = async () => {
+  const login = $('lUser').value.trim().toLowerCase(), senha = $('lPass').value;
+  if (!login || !senha) { toast('Informe usuário e senha.'); return; }
+  $('bLogin').disabled = true;
+  try {
+    if (DEMO) {
+      demoCarregar();
+      const u = demoDb.usuarios.find(x => x.login === login && x.senha === senha && x.ativo !== false);
+      if (!u) { toast('Usuário ou senha incorretos.'); return; }
+      me = u.id; perfil = u; admin = u.papel === 'admin';
+      document.body.classList.toggle('adm', admin);
+      localStorage.setItem('barbeariaDemoSessao', me);
+      $('lPass').value = '';
+      if (u.trocarSenha) showTela('vTroca'); else iniciarApp();
+    } else {
+      await FB.signInWithEmailAndPassword(FB.auth, login + DOMINIO, senha);
+      $('lPass').value = '';
+    }
+  } catch { toast('Usuário ou senha incorretos.'); }
+  finally { $('bLogin').disabled = false; }
+};
+$('lPass').onkeydown = e => { if (e.key === 'Enter') $('bLogin').click(); };
+$('lUser').onkeydown = e => { if (e.key === 'Enter') $('lPass').focus(); };
+
+$('bTroca').onclick = async () => {
+  const a = $('n1').value, b = $('n2').value;
+  if (a.length < 6) { toast('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  if (a !== b) { toast('As senhas não são iguais.'); return; }
+  try {
+    if (DEMO) {
+      const u = demoDb.usuarios.find(x => x.id === me);
+      u.senha = a; u.trocarSenha = false; perfil = u; demoSalvar();
+    } else {
+      await FB.updatePassword(FB.auth.currentUser, a);
+      await FB.updateDoc(FB.doc(FB.db, 'usuarios', me), { trocarSenha: false });
+      perfil.trocarSenha = false;
+    }
+    $('n1').value = $('n2').value = '';
+    toast('Senha alterada. Bem-vindo!');
+    iniciarApp();
+  } catch { toast('Não foi possível trocar a senha. Saia e entre de novo.'); }
+};
+async function sair() {
+  if (DEMO) {
+    localStorage.removeItem('barbeariaDemoSessao');
+    perfil = null; me = null; admin = false; cortes = [];
+    document.body.classList.remove('adm');
+    $('headSub').textContent = 'Barbearia · lançamento rápido pelo celular';
+    showTela('vLogin');
+  } else await FB.signOut(FB.auth);
+}
+$('bSair').onclick = sair;
+$('bSairTroca').onclick = sair;
+
+/* ============================================================
+   RENDERIZAÇÃO
+   ============================================================ */
+function render() {
+  if (!perfil || $('vApp').classList.contains('hide')) return;
+  document.querySelectorAll('.perBtn').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.p === periodo)));
+  renderBarbeirosSelect();
+  renderServicosLancamento();
+  renderInicio();
+  renderAgenda();
+  renderHistorico();
+  renderAjustes();
+  atualizarResumoLancamento();
+}
+function renderBarbeirosSelect() {
+  const ativos = usuarios.filter(u => u.ativo !== false);
+  const primeiroBarbeiro = usuarios.find(u => u.papel === 'barbeiro' && u.ativo !== false);
+  [['fBarb', primeiroBarbeiro?.id || me], ['aBarb', primeiroBarbeiro?.id || me]].forEach(([id, padrao]) => {
+    const sel = $(id), atual = sel.value;
+    sel.innerHTML = ativos.map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('');
+    sel.value = [...sel.options].some(o => o.value === atual) ? atual : padrao;
+  });
+  const filtro = $('agFiltro'), atualF = filtro.value;
+  filtro.innerHTML = '<option value="">Todos os barbeiros</option>' +
+    ativos.map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('');
+  filtro.value = [...filtro.options].some(o => o.value === atualF) ? atualF : '';
+}
+function servicosAtivos() {
+  return servicos.filter(s => s.ativo !== false)
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+}
+function renderServicosLancamento() {
+  const box = $('fServ');
+  const lista = servicosAtivos();
+  if (!lista.length) {
+    box.innerHTML = '<p class="empty">Nenhum serviço cadastrado. ' +
+      (admin ? 'Cadastre em Ajustes.' : 'Peça ao administrador para cadastrar.') + '</p>';
+    return;
+  }
+  box.innerHTML = lista.map(s => {
+    const q = selecao.get(s.id) || 0;
+    return `<div class="svcCard ${q ? 'sel' : ''}" data-svc="${esc(s.id)}" role="button" tabindex="0"
+      aria-label="${esc(s.nome)}, ${R(s.valor)}${q ? ', quantidade ' + q : ''}">
+      <span class="svcIcon" aria-hidden="true">${esc((s.nome || '?').trim().charAt(0).toUpperCase())}</span>
+      <span class="nm">${esc(s.nome)}</span>
+      <span class="pr">${R(s.valor)}</span>
+      ${s.duracao ? `<span class="du">≈ ${esc(s.duracao)} min</span>` : ''}
+      ${q ? `<span class="qty"><button type="button" data-menos="${esc(s.id)}" aria-label="Diminuir">−</button><b>${q}</b><button type="button" data-mais="${esc(s.id)}" aria-label="Aumentar">＋</button></span>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-svc]').forEach(card => {
+    const id = card.dataset.svc;
+    card.onclick = e => {
+      if (e.target.closest('button')) return;
+      selecao.set(id, (selecao.get(id) || 0) + 1); totalManual = false; render();
+    };
+    card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
+  });
+  box.querySelectorAll('[data-mais]').forEach(b => b.onclick = () => {
+    selecao.set(b.dataset.mais, (selecao.get(b.dataset.mais) || 0) + 1); totalManual = false; render();
+  });
+  box.querySelectorAll('[data-menos]').forEach(b => b.onclick = () => {
+    const id = b.dataset.menos, q = (selecao.get(id) || 0) - 1;
+    if (q <= 0) selecao.delete(id); else selecao.set(id, q);
+    totalManual = false; render();
+  });
+}
+function itensSelecionados() {
+  return [...selecao.entries()].map(([id, qtd]) => {
+    const s = servicos.find(x => x.id === id);
+    return s ? { id, nome: s.nome, valor: num(s.valor), qtd } : null;
+  }).filter(Boolean);
+}
+function atualizarResumoLancamento() {
+  document.querySelectorAll('#paySeg button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.pay === pagamento)));
+  const itens = itensSelecionados();
+  const subtotal = itens.reduce((s, i) => s + i.valor * i.qtd, 0);
+  const desconto = Math.min(num($('fDesc').value), subtotal);
+  if (!totalManual) $('fVal').value = subtotal ? (subtotal - desconto).toFixed(2) : '';
+  const total = num($('fVal').value);
+  const pct = comissaoSelecionada();
+  const comissao = total * pct / 100;
+  $('launchSummary').innerHTML =
+    `<div class="line"><span>${itens.length ? esc(itens.map(i => (i.qtd > 1 ? i.qtd + '× ' : '') + i.nome).join(', ')) : 'Nenhum serviço marcado'}</span><span>${R(subtotal)}</span></div>` +
+    (desconto ? `<div class="line"><span>Desconto</span><span>− ${R(desconto)}</span></div>` : '') +
+    `<div class="line total"><span>Total</span><span>${R(total)}</span></div>` +
+    (pct ? `<div class="line"><span>Comissão ${admin ? 'de ' + esc(nomeBarbeiroSelecionado()) : 'sua'} (${pct}%)</span><span>${R(comissao)}</span></div>
+            <div class="line"><span>Fica para a barbearia</span><span>${R(total - comissao)}</span></div>` : '');
+  $('add').textContent = total > 0 ? `Salvar atendimento · ${R(total)}` : 'Salvar atendimento';
+}
+
+function linhaLancamento(c, mostrarBarbeiro = true) {
+  const inicial = esc((c.barbeiro || '?').trim().charAt(0).toUpperCase() || '?');
+  const podeApagar = admin || c.uid === me;
+  return `<div class="launch">
+    <div class="avatar">${inicial}</div>
+    <div class="mid">
+      <div class="t">${esc(c.servico || 'Atendimento')}${c.cliente ? ' · ' + esc(c.cliente) : ''}</div>
+      <div class="s">${fmtDiaCurto(c.data)}${c.hora ? ' às ' + esc(c.hora) : ''}${mostrarBarbeiro && c.barbeiro ? ' · ' + esc(c.barbeiro) : ''}${num(c.comissaoValor) ? ' · comissão ' + R(c.comissaoValor) : ''}</div>
+      ${c.pagamento ? `<span class="payTag">${esc(c.pagamento)}</span>` : ''}
+      ${podeApagar ? `<div><button class="delBtn" data-del="${esc(c.id)}">Apagar lançamento</button></div>` : ''}
+    </div>
+    <div class="val">${R(c.valor)}</div>
+  </div>`;
+}
+function ligarBotoesApagar(box) {
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const c = cortes.find(x => x.id === b.dataset.del);
+    if (!c) return;
+    const ok = await confirmar('Apagar lançamento?',
+      `${c.servico || 'Atendimento'} de ${R(c.valor)} em ${fmtData(c.data)}${c.barbeiro ? ' (' + c.barbeiro + ')' : ''}. Isso não tem volta.`, 'Apagar');
+    if (!ok) return;
+    try {
+      if (DEMO) { demoDb.cortes = demoDb.cortes.filter(x => x.id !== c.id); demoSalvar(); demoCarregar(); }
+      else await FB.deleteDoc(FB.doc(FB.db, 'cortes', c.id));
+      toast('Lançamento apagado.');
+      render();
+    } catch { toast('Não foi possível apagar.'); }
+  });
+}
+
+function renderInicio() {
+  const lista = doPeriodo(), st = stats(lista);
+  const hoje = stats(cortes.filter(c => c.data === hojeStr()));
+  const [a, b] = range();
+  const rotuloPeriodo = periodo === 'dia' ? 'Hoje' : periodo === 'sem' ? 'Últimos 7 dias'
+    : periodo === 'mes' ? 'Este mês' : `${fmtDiaCurto(a)} a ${fmtDiaCurto(b)}`;
+  $('kpis').innerHTML = `
+    <div class="kpi hero"><div class="k">${admin ? 'Faturado' : 'Você faturou'} · ${rotuloPeriodo}</div>
+      <div class="v">${R(st.total)}</div>
+      <div class="d">${st.q} atendimento${st.q === 1 ? '' : 's'}${periodo !== 'dia' ? ' · hoje: ' + R(hoje.total) : ''}</div></div>
+    <div class="kpi"><div class="k">Atendimentos</div><div class="v">${st.q}</div><div class="d">no período</div></div>
+    <div class="kpi"><div class="k">Ticket médio</div><div class="v">${R(st.ticket)}</div><div class="d">por atendimento</div></div>
+    <div class="kpi"><div class="k">${admin ? 'Comissões' : 'Sua comissão'}</div><div class="v">${R(st.comissao)}</div><div class="d">no período</div></div>
+    <div class="kpi"><div class="k">${admin ? 'Fica p/ barbearia' : 'Hoje'}</div><div class="v">${R(admin ? st.fica : hoje.total)}</div><div class="d">${admin ? 'após comissões' : hoje.q + ' atendimento(s)'}</div></div>`;
+
+  // gráfico 7 dias
+  const dias = Array.from({ length: 7 }, (_, i) => addDias(hojeStr(), i - 6));
+  const valores = dias.map(d => stats(cortes.filter(c => c.data === d)).total);
+  const max = Math.max(...valores, 1);
+  $('chart').innerHTML = dias.map((d, i) => `
+    <div class="barCol">
+      <div class="barVal">${valores[i] ? 'R$ ' + Math.round(valores[i]) : ''}</div>
+      <div class="bar ${d === hojeStr() ? 'today' : ''}" style="height:${Math.max(4, valores[i] / max * 78)}px"></div>
+      <div class="barLab">${new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</div>
+    </div>`).join('');
+
+  // ranking / resumo próprio
+  if (admin) {
+    $('rankTitle').textContent = 'Por barbeiro';
+    const mapa = {};
+    lista.forEach(c => {
+      mapa[c.barbeiro] = mapa[c.barbeiro] || { q: 0, v: 0, com: 0 };
+      mapa[c.barbeiro].q++; mapa[c.barbeiro].v += num(c.valor); mapa[c.barbeiro].com += num(c.comissaoValor);
+    });
+    const ent = Object.entries(mapa).sort((x, y) => y[1].v - x[1].v);
+    const maior = ent.length ? ent[0][1].v : 1;
+    $('rank').innerHTML = ent.length ? ent.map(([nome, s], i) => `
+      <div style="padding:9px 0;border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <span><span class="rankNum">${i + 1}</span><strong>${esc(nome)}</strong>
+          <span class="small">· ${s.q} atend.${s.com ? ' · comissão ' + R(s.com) : ''}</span></span>
+          <strong>${R(s.v)}</strong>
+        </div>
+        <div class="meter"><i style="width:${Math.round(s.v / maior * 100)}%"></i></div>
+      </div>`).join('')
+      : '<p class="empty">Nenhum atendimento neste período.</p>';
+  } else {
+    $('rankTitle').textContent = 'Seu resumo';
+    $('rank').innerHTML = `<table>
+      <tr><td>Faturado</td><td class="n"><strong>${R(st.total)}</strong></td></tr>
+      <tr><td>Sua comissão${num(perfil.comissao) ? ' (' + num(perfil.comissao) + '%)' : ''}</td><td class="n"><strong>${R(st.comissao)}</strong></td></tr>
+      <tr><td>Atendimentos</td><td class="n">${st.q}</td></tr>
+      <tr><td>Ticket médio</td><td class="n">${R(st.ticket)}</td></tr></table>`;
+  }
+
+  // pagamentos
+  const pays = {};
+  lista.forEach(c => { const p = c.pagamento || 'Não informado'; pays[p] = (pays[p] || 0) + num(c.valor); });
+  const payEnt = Object.entries(pays).sort((x, y) => y[1] - x[1]);
+  $('payBreak').innerHTML = payEnt.length
+    ? '<table>' + payEnt.map(([p, v]) =>
+      `<tr><td>${esc(p)}</td><td class="n">${st.total ? Math.round(v / st.total * 100) : 0}%</td><td class="n"><strong>${R(v)}</strong></td></tr>`).join('') + '</table>'
+    : '<p class="empty">Sem pagamentos no período.</p>';
+
+  // serviços
+  const svcs = {};
+  lista.forEach(c => (c.itens && c.itens.length ? c.itens : [{ nome: c.servico, qtd: 1 }])
+    .forEach(i => { if (i.nome) svcs[i.nome] = (svcs[i.nome] || 0) + (num(i.qtd) || 1); }));
+  const svcEnt = Object.entries(svcs).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  $('svcBreak').innerHTML = svcEnt.length
+    ? '<table>' + svcEnt.map(([n, q]) => `<tr><td>${esc(n)}</td><td class="n"><strong>${q}×</strong></td></tr>`).join('') + '</table>'
+    : '<p class="empty">Sem serviços no período.</p>';
+
+  const recentes = [...cortes].sort((x, y) => (y.data + (y.hora || '') + y.ts).localeCompare(x.data + (x.hora || '') + x.ts)).slice(0, 5);
+  $('recent').innerHTML = recentes.length
+    ? recentes.map(c => linhaLancamento(c)).join('')
+    : '<p class="empty">Nenhum lançamento ainda. Toque em “Lançar atendimento”.</p>';
+  ligarBotoesApagar($('recent'));
+
+  const agora = hojeStr() + horaAgora();
+  const proximos = agendamentos
+    .filter(a => ['agendado', 'confirmado'].includes(a.status) && (a.data + (a.hora || '')) >= agora)
+    .sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora)).slice(0, 5);
+  $('nextList').innerHTML = proximos.length
+    ? proximos.map(a => linhaAgendamento(a, true)).join('')
+    : '<p class="empty">Nenhum horário marcado para hoje ou amanhã.</p>';
+  ligarBotoesAgenda($('nextList'));
+}
+
+const STATUS_AG = { agendado: 'Agendado', confirmado: 'Confirmado', atendido: 'Atendido', faltou: 'Faltou', cancelado: 'Cancelado' };
+const minutos = h => { const [hh, mm] = String(h || '0:0').split(':').map(Number); return (hh || 0) * 60 + (mm || 0); };
+const horaDeMinutos = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+
+function linhaAgendamento(a, compacto = false) {
+  const tel = String(a.telefone || '').replace(/\D/g, '');
+  const wa = tel.length >= 10
+    ? `https://wa.me/${tel.startsWith('55') ? tel : '55' + tel}?text=${encodeURIComponent(`Olá, ${a.cliente}! Aqui é da barbearia. Confirmando seu horário ${nomeDia(a.data).toLowerCase()} (${fmtData(a.data)}) às ${a.hora}${a.servico ? ' para ' + a.servico : ''} com ${a.barbeiro}. Te esperamos!`)}`
+    : '';
+  const ativo = ['agendado', 'confirmado'].includes(a.status);
+  return `<div class="appt">
+    <div class="apptTime"><b>${esc(a.hora || '--:--')}</b><span>${nomeDia(a.data)} · ${num(a.duracao) || 30} min</span></div>
+    <div class="mid">
+      <div class="t">${esc(a.cliente)}</div>
+      <div class="s">${esc(a.servico || 'Serviço a definir')}${admin ? ' · ' + esc(a.barbeiro) : ''}${a.telefone ? ' · ' + esc(a.telefone) : ''}${a.obs ? '<br>' + esc(a.obs) : ''}</div>
+      <span class="stTag st-${esc(a.status)}">${STATUS_AG[a.status] || esc(a.status)}</span>
+      ${compacto ? '' : `<div class="apptActs">
+        ${ativo ? `<button class="btn green" data-atender="${esc(a.id)}">Atender</button>` : ''}
+        ${a.status === 'agendado' ? `<button class="btn ghost" data-status="confirmado" data-ag="${esc(a.id)}">Confirmar</button>` : ''}
+        ${wa && ativo ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${ativo ? `<button class="btn ghost" data-status="faltou" data-ag="${esc(a.id)}">Faltou</button>
+        <button class="btn danger" data-status="cancelado" data-ag="${esc(a.id)}">Cancelar</button>` : ''}
+        ${!ativo ? `<button class="btn ghost" data-status="agendado" data-ag="${esc(a.id)}">Reabrir</button>` : ''}
+      </div>`}
+    </div>
+  </div>`;
+}
+function ligarBotoesAgenda(box) {
+  box.querySelectorAll('[data-status]').forEach(b => b.onclick = async () => {
+    await salvarAgendamento(b.dataset.ag, { status: b.dataset.status });
+    toast('Horário ' + (STATUS_AG[b.dataset.status] || '').toLowerCase() + '.');
+  });
+  box.querySelectorAll('[data-atender]').forEach(b => b.onclick = () => {
+    const a = agendamentos.find(x => x.id === b.dataset.atender);
+    if (!a) return;
+    agendamentoAtendendoId = a.id;
+    if (admin) $('fBarb').value = a.uid;
+    $('fCliente').value = a.cliente || '';
+    selecao.clear();
+    const svc = servicosAtivos().find(x => x.id === a.servicoId || x.nome === a.servico);
+    if (svc) selecao.set(svc.id, 1);
+    totalManual = false;
+    $('fData').value = hojeStr(); $('fHora').value = horaAgora();
+    go('lancar');
+    toast(`Atendendo ${a.cliente}. Confira os serviços e salve.`);
+  });
+}
+async function salvarAgendamento(id, dados) {
+  if (DEMO) {
+    const a = demoDb.agendamentos.find(x => x.id === id);
+    if (a) Object.assign(a, dados);
+    demoSalvar(); demoCarregar(); render();
+  } else await FB.updateDoc(FB.doc(FB.db, 'agendamentos', id), dados);
+}
+function renderAgenda() {
+  const sel = $('aServ'), atual = sel.value;
+  sel.innerHTML = '<option value="">Sem serviço definido</option>' + servicosAtivos()
+    .map(sv => `<option value="${esc(sv.id)}">${esc(sv.nome)} — ${R(sv.valor)}${sv.duracao ? ' · ' + sv.duracao + ' min' : ''}</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === atual) ? atual : '';
+  $('agData').value = agendaData;
+  const filtro = admin ? $('agFiltro').value : '';
+  const lista = agendamentos
+    .filter(a => a.data === agendaData && (!filtro || a.uid === filtro))
+    .sort((x, y) => String(x.hora).localeCompare(String(y.hora)));
+  const ativos = lista.filter(a => ['agendado', 'confirmado'].includes(a.status)).length;
+  $('agSub').textContent = `${nomeDia(agendaData)}, ${fmtData(agendaData)} · ${ativos} horário(s) ativo(s)`;
+  $('agList').innerHTML = lista.length
+    ? lista.map(a => linhaAgendamento(a)).join('')
+    : '<p class="empty">Nenhum horário marcado neste dia. Marque o primeiro acima.</p>';
+  ligarBotoesAgenda($('agList'));
+}
+
+function renderHistorico() {
+  const [a, b] = range();
+  $('histSub').textContent = `Período: ${fmtData(a)} a ${fmtData(b)} · mude na tela inicial.`;
+  const termo = $('q').value.trim().toLowerCase();
+  let lista = doPeriodo()
+    .sort((x, y) => (y.data + (y.hora || '') + y.ts).localeCompare(x.data + (x.hora || '') + x.ts));
+  if (termo) lista = lista.filter(c =>
+    [c.cliente, c.servico, c.barbeiro, c.pagamento].join(' ').toLowerCase().includes(termo));
+  if (!lista.length) {
+    $('list').innerHTML = '<p class="empty">Nenhum lançamento encontrado neste período.</p>';
+    return;
+  }
+  const grupos = {};
+  lista.forEach(c => { (grupos[c.data] = grupos[c.data] || []).push(c); });
+  $('list').innerHTML = Object.entries(grupos).sort((x, y) => y[0].localeCompare(x[0])).map(([data, itens]) => `
+    <div class="dayHead"><span>${nomeDia(data)} · ${fmtData(data)}</span><span>${R(stats(itens).total)}</span></div>
+    ${itens.map(c => linhaLancamento(c)).join('')}`).join('');
+  ligarBotoesApagar($('list'));
+}
+
+function renderAjustes() {
+  $('accountInfo').textContent = `${perfil.nome} (${perfil.login}) · ${admin ? 'administrador' : 'barbeiro'}` +
+    (!admin && num(perfil.comissao) ? ` · comissão de ${num(perfil.comissao)}%` : '') +
+    (DEMO ? ' · modo de teste' : '');
+  if (!admin) return;
+  const focado = el => el.contains(document.activeElement);
+  if (!focado($('svcAdmin'))) {
+    $('svcAdmin').innerHTML = servicos.length ? [...servicos]
+      .sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'pt-BR')).map(s => `
+      <div class="editRow" data-row-svc="${esc(s.id)}">
+        <input value="${esc(s.nome)}" data-f="nome" aria-label="Nome do serviço">
+        <input value="${num(s.valor)}" data-f="valor" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Valor">
+        <div class="acts">
+          <label class="small" style="display:flex;align-items:center;gap:7px;flex:1">
+            <input type="checkbox" data-f="ativo" ${s.ativo !== false ? 'checked' : ''} style="width:24px;height:24px;min-height:0"> Ativo
+          </label>
+          <button class="btn ghost" data-save-svc="${esc(s.id)}">Salvar</button>
+          <button class="btn danger" data-del-svc="${esc(s.id)}">Remover</button>
+        </div>
+      </div>`).join('')
+      : '<p class="empty">Nenhum serviço cadastrado.</p>';
+    $('svcAdmin').querySelectorAll('[data-save-svc]').forEach(b => b.onclick = async () => {
+      const row = b.closest('[data-row-svc]');
+      const nome = row.querySelector('[data-f=nome]').value.trim();
+      const valor = num(row.querySelector('[data-f=valor]').value);
+      const ativo = row.querySelector('[data-f=ativo]').checked;
+      if (!nome || !(valor > 0)) { toast('Informe nome e valor do serviço.'); return; }
+      await salvarServico(b.dataset.saveSvc, { nome, valor, ativo });
+      toast('Serviço atualizado.');
+    });
+    $('svcAdmin').querySelectorAll('[data-del-svc]').forEach(b => b.onclick = async () => {
+      const s = servicos.find(x => x.id === b.dataset.delSvc);
+      if (!await confirmar('Remover serviço?', `“${s?.nome}” sai do cadastro. Os lançamentos antigos continuam no histórico.`, 'Remover')) return;
+      await apagarServico(b.dataset.delSvc);
+      toast('Serviço removido.');
+    });
+  }
+  if (!focado($('userAdmin'))) {
+    $('userAdmin').innerHTML = usuarios.length ? usuarios.map(u => `
+      <div class="editRow" data-row-user="${esc(u.id)}">
+        <input value="${esc(u.nome)}" data-f="nome" aria-label="Nome do barbeiro">
+        <input value="${num(u.comissao)}" data-f="comissao" type="number" inputmode="decimal" step="0.5" min="0" max="100" aria-label="Comissão em %">
+        <div class="acts">
+          <span class="small" style="flex:1;align-self:center">${esc(u.login)} · ${u.papel === 'admin' ? 'administrador' : 'barbeiro'}${u.trocarSenha ? ' · aguardando 1º acesso' : ''} · comissão %</span>
+          <button class="btn ghost" data-save-user="${esc(u.id)}">Salvar</button>
+          ${u.id !== me ? `<button class="btn danger" data-del-user="${esc(u.id)}">Desativar</button>` : ''}
+        </div>
+      </div>`).join('')
+      : '<p class="empty">Nenhum barbeiro cadastrado.</p>';
+    $('userAdmin').querySelectorAll('[data-save-user]').forEach(b => b.onclick = async () => {
+      const row = b.closest('[data-row-user]');
+      const nome = row.querySelector('[data-f=nome]').value.trim();
+      const comissao = Math.min(100, Math.max(0, num(row.querySelector('[data-f=comissao]').value)));
+      if (!nome) { toast('Informe o nome.'); return; }
+      await salvarUsuario(b.dataset.saveUser, { nome, comissao });
+      if (b.dataset.saveUser === me) perfil = { ...perfil, nome, comissao };
+      toast('Barbeiro atualizado.');
+      render();
+    });
+    $('userAdmin').querySelectorAll('[data-del-user]').forEach(b => b.onclick = async () => {
+      const u = usuarios.find(x => x.id === b.dataset.delUser);
+      if (!await confirmar('Desativar acesso?', `${u?.nome} não conseguirá mais entrar. O histórico dele continua nos relatórios.`, 'Desativar')) return;
+      await apagarUsuario(b.dataset.delUser);
+      toast('Acesso desativado.');
+    });
+  }
+}
+
+/* ---------- gravações (demo ou Firebase) ---------- */
+async function salvarServico(id, dados) {
+  if (DEMO) {
+    const s = demoDb.servicos.find(x => x.id === id); Object.assign(s, dados);
+    demoSalvar(); demoCarregar(); render();
+  } else await FB.updateDoc(FB.doc(FB.db, 'servicos', id), dados);
+}
+async function apagarServico(id) {
+  if (DEMO) {
+    demoDb.servicos = demoDb.servicos.filter(x => x.id !== id);
+    demoSalvar(); demoCarregar(); render();
+  } else await FB.deleteDoc(FB.doc(FB.db, 'servicos', id));
+}
+async function salvarUsuario(id, dados) {
+  if (DEMO) {
+    const u = demoDb.usuarios.find(x => x.id === id); Object.assign(u, dados);
+    demoSalvar(); demoCarregar(); render();
+  } else await FB.updateDoc(FB.doc(FB.db, 'usuarios', id), dados);
+}
+async function apagarUsuario(id) {
+  if (DEMO) {
+    demoDb.usuarios = demoDb.usuarios.filter(x => x.id !== id);
+    demoSalvar(); demoCarregar(); render();
+  } else await FB.deleteDoc(FB.doc(FB.db, 'usuarios', id));
+}
+
+/* ============================================================
+   NOTIFICAÇÕES DE HORÁRIO
+   ============================================================ */
+function antecedenciaNotif() {
+  return num(localStorage.getItem('barbeariaNotifAnte') || $('notifAnte').value) || 30;
+}
+function atualizarStatusNotif() {
+  const sel = $('notifAnte');
+  sel.value = String(antecedenciaNotif());
+  const st = $('notifStatus');
+  if (!('Notification' in window)) {
+    st.textContent = 'Este navegador não suporta notificações. Os lembretes continuam aparecendo dentro do app.';
+  } else if (Notification.permission === 'granted') {
+    st.textContent = 'Notificações ativadas neste celular. Você será avisado de horário novo e ' +
+      antecedenciaNotif() + ' min antes de cada atendimento.';
+  } else if (Notification.permission === 'denied') {
+    st.textContent = 'Notificações bloqueadas no navegador. Libere nas configurações do site/app para receber os avisos no celular; dentro do app os lembretes continuam aparecendo.';
+  } else {
+    st.textContent = 'Toque em “Ativar notificações” para o barbeiro receber o aviso no celular, mesmo com o app em segundo plano.';
+  }
+}
+async function notificar(titulo, corpo, tag) {
+  toast(titulo + ' — ' + corpo);
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opcoes = { body: corpo, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag, vibrate: [120, 60, 120] };
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    if (reg?.showNotification) { await reg.showNotification(titulo, opcoes); return; }
+    throw new Error('sem service worker');
+  } catch {
+    try { new Notification(titulo, opcoes); } catch {}
+  }
+}
+function verificarLembretes() {
+  if (!perfil) return;
+  const ante = antecedenciaNotif();
+  const agoraMin = minutos(horaAgora());
+  let avisados = [];
+  try { avisados = JSON.parse(localStorage.getItem('barbeariaAvisos') || '[]'); } catch {}
+  const novos = [];
+  agendamentos
+    .filter(a => ['agendado', 'confirmado'].includes(a.status) && a.data === hojeStr() && (admin || a.uid === me))
+    .forEach(a => {
+      const faltam = minutos(a.hora) - agoraMin;
+      const marcos = [
+        { chave: a.id + '-antes-' + ante, quando: faltam <= ante && faltam > 0,
+          titulo: `Horário em ${faltam} min`, corpo: `${a.cliente} às ${a.hora}${a.servico ? ' · ' + a.servico : ''}${admin ? ' · ' + a.barbeiro : ''}` },
+        { chave: a.id + '-agora', quando: faltam <= 0 && faltam > -15,
+          titulo: 'Hora do atendimento', corpo: `${a.cliente} às ${a.hora}${a.servico ? ' · ' + a.servico : ''}${admin ? ' · ' + a.barbeiro : ''}` }
+      ];
+      marcos.forEach(m => {
+        if (m.quando && !avisados.includes(m.chave)) { novos.push(m.chave); notificar(m.titulo, m.corpo, m.chave); }
+      });
+    });
+  if (novos.length) localStorage.setItem('barbeariaAvisos', JSON.stringify([...avisados, ...novos].slice(-200)));
+}
+$('notifAnte').onchange = () => {
+  localStorage.setItem('barbeariaNotifAnte', $('notifAnte').value);
+  atualizarStatusNotif(); verificarLembretes();
+  toast('Lembrete ajustado para ' + $('notifAnte').value + ' minutos antes.');
+};
+$('bNotif').onclick = async () => {
+  if (!('Notification' in window)) { toast('Este navegador não suporta notificações.'); return; }
+  const permissao = await Notification.requestPermission().catch(() => 'denied');
+  atualizarStatusNotif();
+  if (permissao === 'granted') {
+    await notificar('Notificações ativadas', 'Você será avisado dos horários marcados e lembrados antes do atendimento.', 'ativado');
+  } else {
+    toast('Permissão não concedida. Os lembretes seguem aparecendo dentro do app.');
+  }
+};
+$('bNotifTeste').onclick = () =>
+  notificar('Aviso de teste', 'É assim que o barbeiro recebe o lembrete do horário.', 'teste-' + Date.now());
+
+/* ============================================================
+   AÇÕES
+   ============================================================ */
+document.querySelectorAll('.perBtn').forEach(b => b.onclick = () => {
+  periodo = b.dataset.p;
+  $('pRow').classList.toggle('hide', periodo !== 'per');
+  assinarCortes(); render();
+});
+$('pDe').value = hojeStr().slice(0, 8) + '01';
+$('pAte').value = hojeStr();
+['pDe', 'pAte'].forEach(id => $(id).onchange = () => { assinarCortes(); render(); });
+$('q').oninput = renderHistorico;
+$('fBarb').onchange = atualizarResumoLancamento;
+document.querySelectorAll('#paySeg button').forEach(b => b.onclick = () => {
+  pagamento = b.dataset.pay; atualizarResumoLancamento();
+});
+$('fDesc').oninput = () => { totalManual = false; atualizarResumoLancamento(); };
+$('fVal').oninput = () => { totalManual = true; atualizarResumoLancamento(); };
+
+$('bRepeat').onclick = () => {
+  const ultimo = [...cortes].sort((x, y) => (y.data + (y.hora || '') + y.ts).localeCompare(x.data + (x.hora || '') + x.ts))[0];
+  if (!ultimo) { toast('Ainda não há atendimento para repetir.'); return; }
+  selecao.clear();
+  (ultimo.itens || []).forEach(i => {
+    const s = servicosAtivos().find(x => x.id === i.id || x.nome === i.nome);
+    if (s) selecao.set(s.id, (selecao.get(s.id) || 0) + (num(i.qtd) || 1));
+  });
+  if (!selecao.size) { toast('Os serviços do último atendimento não estão mais ativos.'); return; }
+  pagamento = ultimo.pagamento || 'Pix';
+  $('fDesc').value = num(ultimo.desconto) || '';
+  totalManual = false;
+  render();
+  toast('Último atendimento repetido. Confira e salve.');
+};
+
+$('add').onclick = async () => {
+  const itens = itensSelecionados();
+  const total = num($('fVal').value);
+  const subtotal = itens.reduce((s, i) => s + i.valor * i.qtd, 0);
+  const desconto = Math.max(0, Math.min(num($('fDesc').value), subtotal));
+  const uidBarbeiro = admin ? $('fBarb').value : me;
+  const nome = nomeBarbeiroSelecionado();
+  if (!nome) { toast('Escolha o barbeiro.'); return; }
+  if (!itens.length) { toast('Marque pelo menos um serviço.'); return; }
+  if (!(total > 0)) { toast('Informe o valor do atendimento.'); return; }
+  const pct = comissaoSelecionada();
+  const registro = {
+    uid: uidBarbeiro, barbeiro: nome,
+    cliente: $('fCliente').value.trim(),
+    servico: itens.map(i => (i.qtd > 1 ? i.qtd + '× ' : '') + i.nome).join(', '),
+    itens, valor: +total.toFixed(2), subtotal: +subtotal.toFixed(2), desconto: +desconto.toFixed(2),
+    pagamento, comissaoPct: pct, comissaoValor: +(total * pct / 100).toFixed(2),
+    data: $('fData').value || hojeStr(), hora: $('fHora').value || horaAgora(), ts: Date.now()
+  };
+  $('add').disabled = true;
+  try {
+    if (DEMO) {
+      demoDb.cortes.push({ id: uidNovo('c'), ...registro });
+      demoSalvar(); demoCarregar();
+    } else {
+      await FB.addDoc(FB.collection(FB.db, 'cortes'), registro);
+    }
+    if (agendamentoAtendendoId) {
+      await salvarAgendamento(agendamentoAtendendoId, { status: 'atendido' }).catch(() => {});
+      agendamentoAtendendoId = null;
+    }
+    selecao.clear(); totalManual = false;
+    $('fCliente').value = ''; $('fDesc').value = ''; $('fVal').value = '';
+    $('fData').value = hojeStr(); $('fHora').value = horaAgora();
+    toast(`Atendimento de ${R(total)} salvo.`);
+    render();
+  } catch { toast('Não foi possível salvar. Confira a internet e tente de novo.'); }
+  finally { $('add').disabled = false; atualizarResumoLancamento(); }
+};
+
+$('aServ').onchange = () => {
+  const svc = servicos.find(x => x.id === $('aServ').value);
+  if (svc && num(svc.duracao)) $('aDur').value = num(svc.duracao);
+};
+$('agData').onchange = () => { agendaData = $('agData').value || hojeStr(); renderAgenda(); };
+$('agPrev').onclick = () => { agendaData = addDias(agendaData, -1); renderAgenda(); };
+$('agNext').onclick = () => { agendaData = addDias(agendaData, 1); renderAgenda(); };
+$('agFiltro').onchange = renderAgenda;
+
+$('addA').onclick = async () => {
+  const cliente = $('aCliente').value.trim();
+  const data = $('aData').value, hora = $('aHora').value;
+  const duracao = Math.max(5, num($('aDur').value) || 30);
+  const uidBarbeiro = admin ? $('aBarb').value : me;
+  const barbeiro = admin ? (usuarios.find(u => u.id === uidBarbeiro) || {}).nome : perfil.nome;
+  const svc = servicos.find(x => x.id === $('aServ').value);
+  if (!cliente) { toast('Informe o nome do cliente.'); return; }
+  if (!data || !hora) { toast('Escolha a data e a hora do atendimento.'); return; }
+  if (!barbeiro) { toast('Escolha o barbeiro.'); return; }
+  const ini = minutos(hora), fim = ini + duracao;
+  const conflito = agendamentos.find(a => a.uid === uidBarbeiro && a.data === data
+    && ['agendado', 'confirmado'].includes(a.status)
+    && ini < minutos(a.hora) + (num(a.duracao) || 30) && minutos(a.hora) < fim);
+  if (conflito) {
+    toast(`Horário ocupado: ${barbeiro} já tem ${conflito.cliente} às ${conflito.hora} (${num(conflito.duracao) || 30} min). Escolha outro horário.`);
+    return;
+  }
+  const registro = {
+    uid: uidBarbeiro, barbeiro, cliente,
+    telefone: $('aTel').value.trim(),
+    servicoId: svc?.id || '', servico: svc?.nome || '',
+    data, hora, duracao, obs: $('aObs').value.trim(),
+    status: 'agendado', ts: Date.now()
+  };
+  $('addA').disabled = true;
+  try {
+    if (DEMO) {
+      demoDb.agendamentos.push({ id: uidNovo('a'), ...registro });
+      demoSalvar(); demoCarregar();
+    } else await FB.addDoc(FB.collection(FB.db, 'agendamentos'), registro);
+    agendaData = data;
+    $('aCliente').value = ''; $('aTel').value = ''; $('aObs').value = '';
+    toast(`Horário marcado: ${cliente}, ${fmtData(data)} às ${hora} com ${barbeiro}.` +
+      (uidBarbeiro !== me ? ` ${barbeiro} recebe o aviso no celular dele.` : ''));
+    render();
+  } catch { toast('Não foi possível marcar. Confira a internet e tente de novo.'); }
+  finally { $('addA').disabled = false; }
+};
+
+$('addS').onclick = async () => {
+  const nome = $('ns').value.trim(), valor = num($('vs').value), duracao = num($('ds').value);
+  if (!nome || !(valor > 0)) { toast('Informe o nome e o valor do serviço.'); return; }
+  try {
+    if (DEMO) {
+      demoDb.servicos.push({ id: uidNovo('s'), nome, valor, duracao, ativo: true });
+      demoSalvar(); demoCarregar(); render();
+    } else await FB.addDoc(FB.collection(FB.db, 'servicos'), { nome, valor, duracao, ativo: true });
+    $('ns').value = $('vs').value = $('ds').value = '';
+    toast('Serviço adicionado.');
+  } catch { toast('Não foi possível adicionar o serviço.'); }
+};
+
+$('addU').onclick = async () => {
+  const nome = $('uNome').value.trim();
+  const login = $('uLogin').value.trim().toLowerCase();
+  const senha = $('uSenha').value;
+  const comissao = Math.min(100, Math.max(0, num($('uCom').value)));
+  if (!nome || !/^[a-z0-9._-]{3,}$/.test(login) || senha.length < 6) {
+    toast('Preencha nome, usuário (só letras/números, mín. 3) e senha provisória (mín. 6).');
+    return;
+  }
+  if (usuarios.some(u => u.login === login)) { toast('Esse usuário já existe.'); return; }
+  try {
+    if (DEMO) {
+      demoDb.usuarios.push({ id: uidNovo('u'), nome, login, senha, papel: 'barbeiro', trocarSenha: true, comissao });
+      demoSalvar(); demoCarregar(); render();
+    } else {
+      FB.cadastroApp = FB.cadastroApp || FB.initializeApp(firebaseConfig, 'cadastro');
+      const authCadastro = FB.getAuth(FB.cadastroApp);
+      const cred = await FB.createUserWithEmailAndPassword(authCadastro, login + DOMINIO, senha);
+      await FB.signOut(authCadastro);
+      await FB.setDoc(FB.doc(FB.db, 'usuarios', cred.user.uid),
+        { nome, login, papel: 'barbeiro', trocarSenha: true, comissao, ativo: true });
+    }
+    $('uNome').value = $('uLogin').value = $('uSenha').value = $('uCom').value = '';
+    toast(`Barbeiro cadastrado. Passe para ${nome}: usuário “${login}” e a senha provisória.`);
+  } catch (e) {
+    toast(e?.code === 'auth/email-already-in-use' ? 'Esse usuário já existe.' : 'Não foi possível cadastrar.');
+  }
+};
+
+$('bResetDemo').onclick = async () => {
+  if (!await confirmar('Zerar o teste?', 'Todos os dados de exemplo deste aparelho serão apagados.', 'Zerar')) return;
+  localStorage.removeItem(DEMO_KEY);
+  localStorage.removeItem('barbeariaDemoSessao');
+  demoDb = demoSeed(); demoSalvar();
+  toast('Teste zerado. Entre novamente.');
+  sair();
+};
+
+/* ---------- PDF / CSV / compartilhar ---------- */
+function gerarPDF() {
+  if (!window.jspdf) { toast('Não foi possível carregar o gerador de PDF. Verifique a internet.'); return; }
+  const [a, b] = range();
+  const lista = doPeriodo().sort((x, y) => (x.data + (x.hora || '') + x.ts).localeCompare(y.data + (y.hora || '') + y.ts));
+  const st = stats(lista);
+  const pdf = new window.jspdf.jsPDF();
+  let y = 18;
+  const txt = (t, x, o = {}) => {
+    pdf.setFont('helvetica', o.b ? 'bold' : 'normal');
+    pdf.setFontSize(o.s || 10);
+    pdf.text(String(t), x, y, o.r ? { align: 'right' } : undefined);
+  };
+  const nl = h => { y += h; if (y > 282) { pdf.addPage(); y = 18; } };
+  const tit = t => { nl(6); txt(t, 14, { b: 1, s: 12 }); nl(7); };
+  const row = (c1, c2, c3, bold) => {
+    const linhas = pdf.splitTextToSize(String(c2), 118);
+    txt(c1, 14, { b: bold });
+    linhas.forEach((l, i) => { if (i) nl(5); txt(l, 36, { b: bold }); });
+    txt(c3, 196, { b: bold, r: 1 }); nl(6);
+  };
+  txt('Relatório de atendimentos', 14, { b: 1, s: 16 }); nl(8);
+  txt(`${admin ? 'Barbearia, todos os barbeiros' : perfil.nome}   Período: ${fmtData(a)} a ${fmtData(b)}`, 14); nl(7);
+  txt(`${st.q} atendimento(s)   Total: ${R(st.total)}   Comissões: ${R(st.comissao)}   Fica: ${R(st.fica)}`, 14, { b: 1, s: 11 }); nl(4);
+
+  if (admin) {
+    const mapa = {};
+    lista.forEach(c => {
+      mapa[c.barbeiro] = mapa[c.barbeiro] || { q: 0, v: 0, com: 0 };
+      mapa[c.barbeiro].q++; mapa[c.barbeiro].v += num(c.valor); mapa[c.barbeiro].com += num(c.comissaoValor);
+    });
+    tit('Por barbeiro');
+    Object.entries(mapa).sort((x, z) => z[1].v - x[1].v)
+      .forEach(([nome, s]) => row(String(s.q), `${nome}${s.com ? ' (comissão ' + R(s.com) + ')' : ''}`, R(s.v)));
+  }
+  const pays = {};
+  lista.forEach(c => { const p = c.pagamento || 'Não informado'; pays[p] = (pays[p] || 0) + num(c.valor); });
+  tit('Por pagamento');
+  Object.entries(pays).sort((x, z) => z[1] - x[1]).forEach(([p, v]) => row('', p, R(v)));
+
+  tit('Atendimentos');
+  row('Data', admin ? 'Barbeiro, cliente e serviços' : 'Cliente e serviços', 'Valor', 1);
+  lista.forEach(c => row(fmtDiaCurto(c.data),
+    `${admin ? c.barbeiro + ': ' : ''}${c.cliente ? c.cliente + ' — ' : ''}${c.servico}${c.pagamento ? ' (' + c.pagamento + ')' : ''}`,
+    R(c.valor)));
+  if (!lista.length) { txt('Nenhum atendimento no período.', 14); nl(6); }
+  pdf.save(`relatorio-${admin ? 'barbearia' : perfil.login}-${a}-a-${b}.pdf`);
+}
+$('bPDF').onclick = gerarPDF;
+
+$('bCSV').onclick = () => {
+  const lista = doPeriodo().sort((x, y) => (x.data + (x.hora || '')).localeCompare(y.data + (y.hora || '')));
+  const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const linhas = [['Data', 'Hora', 'Barbeiro', 'Cliente', 'Serviços', 'Pagamento', 'Subtotal', 'Desconto', 'Valor', 'Comissão %', 'Comissão R$'].join(';')];
+  lista.forEach(c => linhas.push([
+    fmtData(c.data), c.hora || '', c.barbeiro || '', c.cliente || '', c.servico || '', c.pagamento || '',
+    num(c.subtotal ?? c.valor).toFixed(2).replace('.', ','), num(c.desconto).toFixed(2).replace('.', ','),
+    num(c.valor).toFixed(2).replace('.', ','), num(c.comissaoPct), num(c.comissaoValor).toFixed(2).replace('.', ',')
+  ].map(cel).join(';')));
+  const blob = new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  const [de, ate] = range();
+  a.href = URL.createObjectURL(blob);
+  a.download = `atendimentos-${de}-a-${ate}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('CSV exportado. Abre no Excel e no Google Planilhas.');
+};
+
+$('bShare').onclick = async () => {
+  const [a, b] = range(), lista = doPeriodo(), st = stats(lista);
+  const texto = `✂️ Controle de Cortes (${fmtData(a)} a ${fmtData(b)})\n` +
+    `${admin ? 'Barbearia' : perfil.nome}: ${st.q} atendimento(s), faturado ${R(st.total)}, ` +
+    `comissões ${R(st.comissao)}, fica ${R(st.fica)}. Ticket médio ${R(st.ticket)}.`;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Resumo da barbearia', text: texto });
+    else { await navigator.clipboard.writeText(texto); toast('Resumo copiado. Cole no WhatsApp.'); }
+  } catch { /* usuário cancelou o compartilhamento */ }
+};
+
+/* ---------- início ---------- */
+$('fData').value = hojeStr();
+$('fHora').value = horaAgora();
+$('aData').value = hojeStr();
+$('agData').value = hojeStr();
+$('aHora').value = horaDeMinutos(Math.min(23 * 60, (Math.floor(minutos(horaAgora()) / 60) + 1) * 60));
+if (DEMO) {
+  $('demoTag').classList.remove('hide');
+  demoCarregar();
+  const sessao = localStorage.getItem('barbeariaDemoSessao');
+  const u = demoDb.usuarios.find(x => x.id === sessao && x.ativo !== false);
+  if (u) {
+    me = u.id; perfil = u; admin = u.papel === 'admin';
+    document.body.classList.toggle('adm', admin);
+    if (u.trocarSenha) showTela('vTroca'); else iniciarApp();
+  } else showTela('vLogin');
+} else {
+  showTela('vLogin');
+  initFirebase().catch(() => toast('Não foi possível conectar ao Firebase. Confira a configuração e a internet.'));
+}
+</script>
+</body>
+</html>
