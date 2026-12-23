@@ -45,14 +45,16 @@ Os dados de teste ficam só naquele aparelho/navegador. Em Ajustes (como admin) 
 
 Registros antigos continuam valendo: lançamentos sem pagamento/comissão aparecem normalmente, e serviços antigos sem tempo/ativo são tratados como ativos.
 
-## Instalar no celular
+## Android e iOS
+
+É **um único aplicativo para Android e iOS** (PWA): o mesmo código roda nos dois, instala na tela inicial, abre em tela cheia com ícone próprio e recebe as notificações de horário. Não precisa de dois projetos separados nem de publicar em loja para usar na barbearia.
 
 Com o app publicado em HTTPS:
 
-- **Android (Chrome):** abra o endereço → menu ⋮ → **Instalar app** (ou o botão “Instalar” dentro do app, quando aparecer).
-- **iPhone (Safari):** abra o endereço → **Compartilhar** → **Adicionar à Tela de Início**.
+- **Android (Chrome):** abra o endereço → menu ⋮ → **Instalar app** (ou o botão “Instalar” dentro do app, quando aparecer). Depois, em Ajustes do app, toque em **Ativar notificações**.
+- **iPhone/iPad (Safari, iOS 16.4 ou mais novo):** abra o endereço → **Compartilhar** → **Adicionar à Tela de Início**. Abra pelo ícone criado e, em Ajustes do app, toque em **Ativar notificações** (no iOS a notificação só funciona com o app adicionado à Tela de Início).
 
-Depois disso ele abre pelo ícone, em tela cheia, igual a um aplicativo da loja — sem precisar publicar em loja nenhuma.
+Depois disso ele abre pelo ícone, em tela cheia, igual a um aplicativo da loja. Se um dia quiser publicar nas lojas (Google Play e App Store), o mesmo app pode ser empacotado com Capacitor reaproveitando este código — aí entram as contas de desenvolvedor das lojas.
 
 ## Estrutura
 
